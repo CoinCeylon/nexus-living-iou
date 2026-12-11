@@ -1,0 +1,28 @@
+{
+  "currency": "USD",
+  "faceCents": "10000000",
+  "businessTermMs": "7776000000",
+  "liveTermMs": "600000",
+  "maxTermMs": "15552000000",
+  "acceptanceWindowMs": "864000000",
+  "tier2PoCapCents": "4000000",
+  "tier3PoCapCents": "800000",
+  "inspectionDeductionCents": "500000",
+  "financeMinimumCents": "500000",
+  "financingQuoteCents": "788000",
+  "buyerRatingCode": 2,
+  "balancesBeforeSettlement": {
+    "tier1": "5100000",
+    "tier2": "3200000",
+    "tier3": "0",
+    "financier": "800000",
+    "reserve": "400000"
+  },
+  "settlementCents": {
+    "tier1": "5500000",
+    "tier2": "3200000",
+    "financier": "800000",
+    "total": "9500000"
+  },
+  "reach": { "distinctSupplierCount": 2, "uniquePassedCents": "4000000" }
+}
