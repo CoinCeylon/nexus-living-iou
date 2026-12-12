@@ -24,3 +24,5 @@ jobs:
       - run: aiken fmt --check
       - run: aiken check -D
       - run: aiken build
+      - name: Check the committed blueprint is up to date
+        run: git diff --exit-code -- plutus.json || { echo "::error::plutus.json is stale. Run 'aiken build' in cardano/ and commit it."; exit 1; }
