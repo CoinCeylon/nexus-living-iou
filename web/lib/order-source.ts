@@ -97,10 +97,10 @@ export async function submitTransfer(
   }
 
   const txHash = fakeTxHash(result.order.stateRef);
-  emit({ kind: "submitted", txHash });
-  await sleep(STEP_DELAY_MS);
-
+  // Commit before the delay so a concurrent call with the same expectedStateRef hits "stale".
   order = result.order;
   activity = [{ poId: req.poId, amountCents: req.amountCents, txHash }, ...activity];
+  emit({ kind: "submitted", txHash });
+  await sleep(STEP_DELAY_MS);
   return emit({ kind: "confirmed", txHash });
 }
