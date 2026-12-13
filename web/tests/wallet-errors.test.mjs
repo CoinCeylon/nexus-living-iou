@@ -16,3 +16,13 @@ test("ledger or node failures are rejected", () => {
   assert.equal(classifyWalletError(undefined), "rejected");
   assert.equal(classifyWalletError({ code: 1, info: "invalid request" }), "rejected");
 });
+
+test("submit-phase errors are never cancelled", () => {
+  assert.equal(classifyWalletError({ code: 2 }, "submit"), "rejected");
+  assert.equal(classifyWalletError({ code: 1 }, "submit"), "rejected");
+  assert.equal(classifyWalletError(new Error("Transaction rejected by node"), "submit"), "rejected");
+  assert.equal(classifyWalletError({ info: "user declined" }, "submit"), "rejected");
+});
+test("sign phase still treats code 2 as cancelled", () => {
+  assert.equal(classifyWalletError({ code: 2 }, "sign"), "cancelled");
+});

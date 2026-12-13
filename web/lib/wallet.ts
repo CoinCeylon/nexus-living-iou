@@ -1,9 +1,16 @@
 import { classifyWalletError } from "./wallet-errors";
-import { buildPreprodTransfer } from "./preprod-transfer";
 
 export { classifyWalletError };
 
 export type WalletInfo = { address: string; lovelace: string; networkId: number };
+
+/** Thrown only when the user closes or declines the Lace signing pop-up. */
+export class SignatureCancelledError extends Error {
+  constructor() {
+    super("You cancelled the signature.");
+    this.name = "SignatureCancelledError";
+  }
+}
 
 export class LaceNotInstalledError extends Error {
   constructor() {
@@ -49,6 +56,7 @@ export async function sendTestAda(to: string, ada: string): Promise<string> {
   ]);
   const body = await response.json();
   if (!response.ok) throw new Error(typeof body?.message === "string" ? body.message : "Could not load protocol parameters");
+  const { buildPreprodTransfer } = await import("./preprod-transfer");
   const unsigned = await buildPreprodTransfer({
     utxos,
     changeAddress,
@@ -56,6 +64,12 @@ export async function sendTestAda(to: string, ada: string): Promise<string> {
     lovelace,
     protocolParameters: body,
   });
-  const signed = await wallet.signTx(unsigned, false);
+  let signed: string;
+  try {
+    signed = await wallet.signTx(unsigned, false);
+  } catch (e) {
+    if (classifyWalletError(e, "sign") === "cancelled") throw new SignatureCancelledError();
+    throw e;
+  }
   return wallet.submitTx(signed);
 }

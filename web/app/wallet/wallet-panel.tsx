@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TxStatus } from "../../lib/order-source";
-import { adaToLovelace, classifyWalletError, connectLace, LaceNotInstalledError, sendTestAda, type WalletInfo } from "../../lib/wallet";
+import { adaToLovelace, connectLace, LaceNotInstalledError, sendTestAda, SignatureCancelledError, type WalletInfo } from "../../lib/wallet";
 
 type Connection =
   | { kind: "disconnected" }
@@ -40,10 +40,18 @@ export function WalletPanel() {
     }
   }
 
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
   async function copy(address: string) {
-    await navigator.clipboard.writeText(address);
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      return;
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1500);
   }
 
   async function send() {
@@ -56,9 +64,11 @@ export function WalletPanel() {
       const txHash = await sendTestAda(to, ada);
       setStatus({ kind: "submitted", txHash });
     } catch (error) {
-      setStatus(classifyWalletError(error) === "cancelled"
-        ? { kind: "cancelled" }
-        : { kind: "rejected", reason: error instanceof Error ? error.message : String((error as { info?: unknown })?.info ?? "The transaction was rejected.") });
+      if (error instanceof SignatureCancelledError) setStatus({ kind: "cancelled" });
+      else {
+        const info = (error as { info?: unknown } | null)?.info;
+        setStatus({ kind: "rejected", reason: error instanceof Error ? error.message : typeof info === "string" ? info : "The transaction could not be sent." });
+      }
     }
   }
 
@@ -110,7 +120,7 @@ export function WalletPanel() {
             <div aria-live="polite">
               {status.kind === "awaiting-signature" && <div className="banner banner-info">Waiting for your approval in Lace…</div>}
               {status.kind === "cancelled" && <div className="banner banner-warning">You cancelled the signature.</div>}
-              {status.kind === "rejected" && <div className="banner banner-danger">Rejected: {status.reason}</div>}
+              {status.kind === "rejected" && <div className="banner banner-danger">Couldn’t send: {status.reason}</div>}
               {status.kind === "submitted" && (
                 <div className="banner banner-success">
                   <strong>Submitted</strong>
