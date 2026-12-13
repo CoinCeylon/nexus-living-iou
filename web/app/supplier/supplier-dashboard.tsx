@@ -85,7 +85,7 @@ export function SupplierDashboard() {
       </div>
       <div className="page-header-actions">
         {fixture && <span className="fixture-pill">Fixture data — not on-chain</span>}
-        {fixture && <button className="btn-ghost" onClick={reset}>Reset demo</button>}
+        {fixture && <button className="btn-ghost" onClick={reset} disabled={sending}>Reset demo</button>}
       </div>
     </header>
   );
@@ -172,13 +172,13 @@ export function SupplierDashboard() {
           <label htmlFor="amount">Amount (USD)</label>
           <input id="amount" type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="40,000" autoComplete="off" aria-invalid={formError ? true : undefined} />
           {formError && <div className="banner banner-danger" role="alert">{formError}</div>}
-          <p><button type="submit" className="btn-primary" disabled={sending}>{sending ? "Sending…" : "Sign and send"}</button></p>
+          <p><button type="submit" className="btn-primary" disabled={sending} aria-busy={sending}>{sending ? "Sending…" : "Sign and send"}</button></p>
         </form>
 
         <div aria-live="polite">
           {status.kind === "awaiting-signature" && <div className="banner banner-info">Waiting for wallet signature…{fixture && " (simulated)"}</div>}
-          {status.kind === "submitted" && <div className="banner banner-info">Submitted · <span className="mono">{shortHash(status.txHash)}</span></div>}
-          {status.kind === "confirmed" && <div className="banner banner-success">Confirmed · <span className="mono">{shortHash(status.txHash)}</span></div>}
+          {status.kind === "submitted" && <div className="banner banner-info">Submitted · <span className="mono">{shortHash(status.txHash)}</span>{fixture && " (simulated)"}</div>}
+          {status.kind === "confirmed" && <div className="banner banner-success">Confirmed · <span className="mono">{shortHash(status.txHash)}</span>{fixture && " (simulated)"}</div>}
           {status.kind === "rejected" && <div className="banner banner-danger">Rejected: {status.reason}</div>}
           {status.kind === "cancelled" && <div className="banner banner-warning">You cancelled the signature.</div>}
           {status.kind === "stale" && <div className="banner banner-warning">The order changed while you were signing. It has been reloaded — please send again.</div>}

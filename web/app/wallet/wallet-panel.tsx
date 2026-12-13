@@ -98,13 +98,13 @@ export function WalletPanel() {
       {connection.kind === "connected" && (
         <>
           <section className="hero-card">
-            <p className="stat-label">Preprod balance</p>
+            <p className="stat-label">Testnet balance</p>
             <p className="stat-value">{formatAda(connection.wallet.lovelace)} <span className="unit">ADA</span></p>
             <p className="hero-address">
               <span className="mono" title={connection.wallet.address}>{shorten(connection.wallet.address)}</span>
               <button className="btn-ghost" onClick={() => copy(connection.wallet.address)}>{copied ? "Copied" : "Copy"}</button>
             </p>
-            <span className="badge badge-success">Connected · Preprod</span>
+            <span className="badge badge-success">Connected · Testnet</span>
           </section>
 
           <section className="card">
@@ -115,7 +115,7 @@ export function WalletPanel() {
             <label htmlFor="ada">Amount (ADA)</label>
             <input id="ada" value={ada} onChange={(e) => setAda(e.target.value)} inputMode="decimal" />
             {formError && <div className="banner banner-danger" role="alert">{formError}</div>}
-            <p><button className="btn-primary" onClick={send} disabled={sending}>{sending ? "Sending…" : "Send test ADA"}</button></p>
+            <p><button className="btn-primary" onClick={send} disabled={sending} aria-busy={sending}>{sending ? "Sending…" : "Send test ADA"}</button></p>
 
             <div aria-live="polite">
               {status.kind === "awaiting-signature" && <div className="banner banner-info">Waiting for your approval in Lace…</div>}

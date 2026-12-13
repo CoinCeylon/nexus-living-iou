@@ -68,7 +68,11 @@ export function FinancierDashboard() {
       <section className="hero-card">
         <p className="stat-label">Offer to Sunil · Buttons</p>
         <p className="stat-value">{formatUsd(quote)}</p>
-        <p>for an {formatUsd(slice)} slice · discount {formatUsd(discount)} · matures 90 days after shipment</p>
+        {held === 0n || held === BigInt(slice) ? (
+          <p>for an {formatUsd(slice)} slice · discount {formatUsd(discount)} · matures 90 days after shipment</p>
+        ) : (
+          <p>Quote is for the full {formatUsd(slice)} slice — Sunil holds {formatUsd(held.toString() as DecimalString)}</p>
+        )}
       </section>
 
       {held === 0n && (

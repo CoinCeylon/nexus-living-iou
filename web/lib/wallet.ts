@@ -48,6 +48,7 @@ export function adaToLovelace(ada: string): string {
 export async function sendTestAda(to: string, ada: string): Promise<string> {
   const lovelace = adaToLovelace(ada);
   const wallet = await enableLace();
+  // CIP-30 reports 0 for every testnet (Preprod, Preview, SanchoNet); Preprod cannot be told apart here.
   if ((await wallet.getNetworkId()) !== 0) throw new Error("Switch Lace to Preprod");
   const [utxos, changeAddress, response] = await Promise.all([
     wallet.getUtxos(),

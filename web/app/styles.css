@@ -127,7 +127,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); ou
 input::placeholder { color: #565e72; }
 button, .btn-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 999px; padding: .7rem 1.5rem; font-weight: 700; cursor: pointer; }
 button:hover:not(:disabled) { filter: brightness(1.12); }
-button:disabled { opacity: .55; cursor: wait; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button[aria-busy="true"]:disabled { cursor: wait; }
 .btn-ghost { background: transparent; color: inherit; border: 1px solid rgba(139, 147, 167, .5); border-radius: 999px; padding: .4rem 1rem; font-weight: 600; }
 .hero-card .btn-ghost { border-color: rgba(255, 255, 255, .6); color: #fff; }
 

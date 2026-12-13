@@ -21,13 +21,13 @@ The sidebar (`app/app-shell.tsx`) links four pages:
 - `/financier` (`app/financier/`): Sunil's slice offer and an eligibility preview.
 - `/wallet` (`app/wallet/`): connect Lace on Preprod, send test ADA, and see the tx hash with a Cardanoscan link.
 
-Move between pages with the sidebar. A full page reload resets fixture data.
+Move between pages with the sidebar. A full page reload resets fixture data. The Buyer page's stage pills reload the page, which resets the fixture.
 
 ### Fixture vs live data
 
 Set `NEXT_PUBLIC_ORDER_SOURCE` in `web/.env.local`:
 
-- Unset, or any value other than `live`: fixture mode (the default). Data lives in browser memory and resets on a full reload. Pages are labelled "Fixture data — not on-chain".
+- Unset, or any value other than `live`: fixture mode (the default). Data lives in browser memory and resets on a full reload. Pages are labelled "Fixture data — not on-chain". The variable is inlined at build time: restart `npm run dev` (or rebuild) after changing it.
 - `live`: pages call `web/lib/order-source.ts`, which currently shows "Live data isn't connected yet" and names the missing dependency.
 
 The rules are pure functions with unit tests:
@@ -37,8 +37,8 @@ The rules are pure functions with unit tests:
 
 ### Wallet setup
 
-- Set `BLOCKFROST_PREPROD_PROJECT_ID` in `web/.env.local`. It is read only on the server by `GET /api/protocol-parameters`. Never give it a `NEXT_PUBLIC_` name.
-- Set Lace to Preprod. If Lace is on another network, the page asks you to switch.
+- Set `BLOCKFROST_PREPROD_PROJECT_ID` in `web/.env.local`. It is read only on the server (by the protocol-parameters and transaction-lookup routes). Never give it a `NEXT_PUBLIC_` name.
+- Set Lace to Preprod. Mainnet is blocked with a "Switch Lace to Preprod" message, but Preview and SanchoNet report the same testnet network id, so the page can't tell them apart. Set Lace to Preprod yourself.
 
 ### Demo walk-through
 
@@ -57,5 +57,5 @@ The rules are pure functions with unit tests:
 
 ### Tests
 
-From the repo root, run `node --test "web/tests/*.test.mjs"` (Node 22.6+ or 24). Keep the quotes: the directory form fails on Node 24.14.
+From the repo root, run `node --test "web/tests/*.test.mjs"` (Node 22.18+, or 23.6+ / 24, so `.ts` imports work without a flag). Keep the quotes: the directory form fails on Node 24.14.
 From `web/`, run `npm run typecheck` and `npm run build`.
