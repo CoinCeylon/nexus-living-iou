@@ -32,7 +32,7 @@ The dark sidebar (`app/app-shell.tsx`) links four pages. Buyer, Supplier and Fin
 
 `lib/transfer-flow.ts` runs the transfer through `preflight` in `lib/transition.ts`, the same rules as the validator, so caps, parent funding, balance and the one-time 1% reserve reward match the chain.
 
-- Fixture, stage Shipped: the demo starts right after shipment (tier 1 holds $90,000, reserve $10,000, no PO funded). Signature, submission and confirmation are simulated and labelled "(simulated)". "Reset demo" starts over. Changing stage or reloading also resets it.
+- Fixture, stage Shipped: the demo starts right after shipment (tier 1 holds $90,000, reserve $10,000, no PO funded). Signature, submission and confirmation are simulated and labelled "(simulated)". The demo is saved in this browser tab (`lib/demo-store.ts`), so a reload keeps it and the Financier page at stage Shipped shows the same order. "Reset demo" starts over; closing the tab clears it.
 - Live order: the form checks the transfer with `/api/actions`. It shows whether it passes and how many signatures it needs. Nothing is signed or sent until a TransferForPO transaction builder exists.
 
 Demo walk-through (fixture, Shipped):
@@ -40,6 +40,7 @@ Demo walk-through (fixture, Shipped):
 1. Pay Nimal’s factory → Kamala $40,000. Nimal’s factory shows $51,000 (with the $1,000 reserve reward), Kamala $40,000, reserve $9,000.
 2. Pay Kamala → Tier-3 supplier $9,000. Rejected: over the $8,000 cap.
 3. Pay Kamala → Tier-3 supplier $8,000. Confirmed.
+4. Open Financier: the Tier-3 supplier's $8,000 claim shows "Eligible for financing" and the $7,880 offer.
 
 ### Wallet setup
 

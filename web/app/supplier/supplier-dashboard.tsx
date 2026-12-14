@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ChildPoId, OrderSnapshot } from "../../../interfaces/types";
+import { loadDemo, saveDemo } from "../../lib/demo-store";
 import { usd } from "../../lib/format";
 import { alias, settlementFor, stages, type Role } from "../../lib/order-source";
 import { createTransferDemo, parseUsdToCents, type ActivityEntry, type TxStatus } from "../../lib/transfer-flow";
@@ -26,7 +27,23 @@ export function SupplierDashboard({ initial, mode, demoStart }: { initial: Order
   const [status, setStatus] = useState<TxStatus>({ kind: "idle" });
 
   const sending = status.kind === "awaiting-signature" || status.kind === "submitted";
-  const sync = () => { setOrder(demo.current.order()); setActivity(demo.current.activity()); };
+  const sync = () => {
+    const next = { order: demo.current.order(), activity: demo.current.activity() };
+    setOrder(next.order);
+    setActivity(next.activity);
+    // Keep the demo in this browser tab so the financier page shows the same order.
+    if (demoStart) saveDemo(sessionStorage, next);
+  };
+
+  useEffect(() => {
+    if (!demoStart) return;
+    const saved = loadDemo(sessionStorage, initial.orderId);
+    if (!saved) return;
+    demo.current.restore(saved);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOrder(saved.order);
+    setActivity(saved.activity);
+  }, [demoStart, initial.orderId]);
 
   async function checkLive(amountCents: string) {
     // Live order: check with the validator rules on the server. Nothing is signed: no TransferForPO builder yet.

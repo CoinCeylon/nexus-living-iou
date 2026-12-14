@@ -81,6 +81,8 @@ export function createTransferDemo(initial: OrderSnapshot, stepMs = 600) {
     order: () => order,
     activity: () => activity,
     reset() { order = initial; activity = []; },
+    /** Continue from a saved demo (same order, earlier transfers). */
+    restore(saved: { order: OrderSnapshot; activity: ActivityEntry[] }) { order = saved.order; activity = saved.activity; },
     async submit(req: TransferRequest, onStatus: (s: TxStatus) => void): Promise<TxStatus> {
       const emit = (s: TxStatus) => { onStatus(s); return s; };
       emit({ kind: "awaiting-signature" });
