@@ -76,7 +76,7 @@ export function FinancierView({ order: loadedOrder, source }: { order: OrderSnap
       </div>
 
       <section className="card">
-        <p className="stat-label">Eligibility proof</p>
+        <p className="stat-label">Eligibility preview</p>
         <ul className="list">
           {checks.map((c) => (
             <li key={c.label}>
@@ -85,7 +85,7 @@ export function FinancierView({ order: loadedOrder, source }: { order: OrderSnap
             </li>
           ))}
         </ul>
-        <p className="muted">These checks mirror the Midnight proof. The proof decides at signing time, and the financier signs only after it passes.</p>
+        <p className="muted">These checks use the test credit rating. A verified Midnight proof is required before financing.</p>
         <p><button type="button" className="btn-primary" disabled aria-describedby="buy-blocked">Buy claim</button></p>
         <p className="muted" id="buy-blocked">{BUY_BLOCKED}</p>
       </section>
