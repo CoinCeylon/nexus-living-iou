@@ -44,7 +44,7 @@ Demo walk-through (fixture, Shipped):
 
 ### Wallet setup
 
-- Set `DEMETER_PREPROD_API_KEY` for order reads and the transaction lookup, and `BLOCKFROST_PREPROD_PROJECT_ID` for the wallet page's protocol parameters (`/api/protocol-parameters`, read through Mesh). Both are read only on the server. Never give them a `NEXT_PUBLIC_` name.
+- Set `DEMETER_PREPROD_API_KEY` in `web/.env.local`. It is read only on the server: live order reads, the transaction lookup and the wallet page's protocol parameters (`/api/protocol-parameters`). Never give it a `NEXT_PUBLIC_` name.
 - Set Lace to Preprod. Mainnet is blocked with a "Switch Lace to Preprod" message, but Preview and SanchoNet report the same testnet network id, so the page can't tell them apart.
 
 ### Still waiting on

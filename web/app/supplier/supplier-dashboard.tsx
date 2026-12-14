@@ -53,7 +53,7 @@ export function SupplierDashboard({ initial, mode, demoStart }: { initial: Order
         method: "POST",
         body: JSON.stringify({
           action: "TransferForPO", orderId: order.orderId, expectedStateRef: order.stateRef, poId, amountCents,
-          from: String(Date.now()), until: String(Date.now() + 600_000),
+          from: String(Date.now()), until: String(Date.now() + 30_000),
         }),
       });
       const reply = (await response.json()) as CheckReply;
