@@ -8,7 +8,7 @@ Living IOU is for small suppliers who deliver goods long before a large buyer pa
 
 Cardano validates who holds each share of the buyer's payment promise and how it moves. Midnight verifies eligibility against a committed snapshot while limiting disclosure. The walkthrough distinguishes scenario data, local contract checks, and live Preprod evidence.
 
-[Submission walkthrough](docs/walkthrough.md) · [License](LICENSE) · [Earlier license notice](NOTICE)
+[Walkthrough video](docs/Living-IOU-Walkthrough.mp4) · [Run the walkthrough](docs/walkthrough.md) · [License](LICENSE) · [Earlier license notice](NOTICE)
 
 ## Development
 Web app: `cd web && npm ci && npm run dev` (Node 22 or newer). Cardano contracts: see [cardano/README.md](cardano/README.md) once PR #11 lands. Midnight proofs: see [midnight/README.md](midnight/README.md).

@@ -1,5 +1,7 @@
 # Living IOU submission walkthrough
 
+[Watch the captioned walkthrough](Living-IOU-Walkthrough.mp4) (2 minutes, 19 seconds).
+
 One order, end to end. All amounts are Demo USD test values. Nothing here uses real money, real identities or mainnet.
 
 ## The story
