@@ -39,7 +39,7 @@ export function TransactionLookup() {
       </form>
       <div aria-live="polite">
         {result?.status === "confirmed" && <p className="tx" data-phase="confirmed"><strong>{phaseLabel.confirmed}</strong> Included in block {result.blockHeight}.</p>}
-        {result?.status === "not_indexed" && <p className="tx" data-phase="submitted"><strong>{phaseLabel.submitted}</strong> Blockfrost has no record of this hash yet. Check the network and look it up again.</p>}
+        {result?.status === "not_indexed" && <p className="tx" data-phase="submitted"><strong>{phaseLabel.submitted}</strong> The Preprod indexer has no record of this hash yet. Check the network and look it up again.</p>}
         {result?.status === "error" && <p>{result.message}</p>}
       </div>
     </section>

@@ -56,6 +56,12 @@ test("rejects a stale state reference", () => {
   assert.equal(code(() => preflight(o, { ...act(o, { action: "RecordShipment", shipmentDocCommitment: doc }), expectedStateRef: `${"00".repeat(32)}#9` })), "stale_state");
 });
 
+test("rejects an action for a different order even when the input reference matches", () => {
+  const o = ordered();
+  const action = act(o, { action: "RecordShipment", shipmentDocCommitment: doc });
+  assert.equal(code(() => preflight(o, { ...action, orderId: `${"aa".repeat(28)}.${"bb".repeat(32)}` })), "stale_state");
+});
+
 test("rejects a PO from another order and a child before its parent", () => {
   const o = ordered();
   assert.equal(code(() => preflight(o, act(o, { action: "RegisterChildPO", po: { ...po1, id: `${"aa".repeat(28)}.${"bb".repeat(32)}/1` } }))), "po");
