@@ -8,7 +8,9 @@ import { BankOffer, ClaimHolders, FinalPayout, OrderHeader, Shell, StageNav } fr
 export default async function FinancierPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
   const loaded = await loadOrder((await searchParams).stage);
   const { order } = loaded;
-  const claim = BigInt(order.balances.find((x) => x.holder === order.roles.tier3)?.cents ?? "0") || BigInt(scenario.balancesBeforeSettlement.financier);
+  // Live orders use the real tier-3 balance. The fixture shows the scenario claim that was sold.
+  const held = BigInt(order.balances.find((x) => x.holder === order.roles.tier3)?.cents ?? "0");
+  const claim = loaded.source === "chain" ? held : held || BigInt(scenario.balancesBeforeSettlement.financier);
   const checks = financingChecks(order, claim);
   return (
     <Shell title="Financier workspace" subtitle={alias.financier} current="financier" stage={order.status} loaded={loaded}>
