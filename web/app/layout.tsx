@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./styles.css";
 
 export const metadata: Metadata = {
-  title: "Buyer workspace · Living IOU",
-  description: "Review the buyer order and its payment lifecycle.",
+  title: "Living IOU",
+  description: "Buyer, supplier and financier views of a Living IOU order.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
