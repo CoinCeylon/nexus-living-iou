@@ -27,3 +27,8 @@ input, button { font: inherit; padding: .65rem .8rem; border-radius: .4rem; }
 input { min-width: 0; flex: 1 1 14rem; border: 1px solid #75897f; }
 button { background: #205b48; color: white; border: 1px solid #205b48; cursor: pointer; }
 button:disabled { opacity: .7; cursor: wait; }
+h3 { margin: 1rem 0 .3rem; }
+.stages a[aria-current] { background: #def1e8; font-weight: 700; }
+.tx { display: flex; gap: .5rem; align-items: center; margin: .8rem 0; padding: .6rem .8rem; border-radius: .5rem; background: #eef3f0; }
+.tx[data-phase="confirmed"] { background: #def1e8; }
+.tx[data-phase="rejected"], .tx[data-phase="stale"] { background: #f9e3df; color: #6b1f12; }

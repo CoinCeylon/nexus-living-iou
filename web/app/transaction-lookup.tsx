@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { phaseLabel } from "../lib/tx-status";
 
 type LookupResult =
   | { status: "confirmed"; blockHeight: number }
@@ -37,8 +38,8 @@ export function TransactionLookup() {
         </div>
       </form>
       <div aria-live="polite">
-        {result?.status === "confirmed" && <p>Included in block {result.blockHeight}.</p>}
-        {result?.status === "not_indexed" && <p>Blockfrost has no record of this hash yet. Check the network and try again.</p>}
+        {result?.status === "confirmed" && <p className="tx" data-phase="confirmed"><strong>{phaseLabel.confirmed}</strong> Included in block {result.blockHeight}.</p>}
+        {result?.status === "not_indexed" && <p className="tx" data-phase="submitted"><strong>{phaseLabel.submitted}</strong> Blockfrost has no record of this hash yet. Check the network and look it up again.</p>}
         {result?.status === "error" && <p>{result.message}</p>}
       </div>
     </section>
