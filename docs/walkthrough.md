@@ -28,17 +28,14 @@ git clone https://github.com/CoinCeylon/nexus-living-iou && cd nexus-living-iou
 | 7 | Inspection deduction $5,000 | `/?stage=Accepted`; Aiken `accepts_with_inspection_deduction_and_burns_reserve` | Fixture view, validator test |
 | 8 | Final settlement 55,000 / 32,000 / 8,000 | `/?stage=Paid`; Aiken `settles_scenario_payouts_and_burns_claims` | Fixture view, validator test |
 | 9 | Rejected cases: 270-day term, wrong-order PO, over-cap transfer, early and repeat settlement, spent output proof | Aiken `rejects_270_day_term`, `register_rejects_po_from_another_order`, `transfer_rejects_over_cap`, `settle_rejects_one_ms_before_maturity`, `settle_rejects_second_payout`; Midnight "spent order output" test | Tests |
-| 10 | Look up a real Preprod transaction | Buyer view lookup box (needs `BLOCKFROST_PREPROD_PROJECT_ID`) | Live Preprod |
+| 10 | Look up a real Preprod transaction | Buyer view lookup box (needs `DEMETER_PREPROD_API_KEY`) | Live Preprod |
 
-## What is live and what is not
+## What the run verifies
 
-- **Live chain data:** only the Preprod transaction lookup (step 10).
-- **Fixture:** every order view. They read `interfaces/scenario.json` through the `OrderSource` adapter.
-- **Validator and proofs:** exercised by Aiken tests and the Compact runtime simulator, not by transactions on Preprod or a local Midnight network.
+- **Live Preprod:** the transaction lookup can check a public transaction hash. If you already have an on-chain order, configure the order ID and both claim policy IDs in `web/.env.local` to read it through the Demeter Preprod API. See the [web setup](../web/README.md).
+- **Fixture:** the order views use the shared scenario by default. The web action checker calculates the expected next state and required signatures without submitting a transaction.
+- **Local checks:** Aiken runs the validator rules and the Compact runtime simulator runs the eligibility and reach circuits. The simulator does not generate or verify a proof over a live Midnight deployment.
 
-## Known limitations
+## Live order steps still pending
 
-- The web app does not yet build, sign or submit order transactions, and does not read a live order. `lib/create-order.ts` encodes CreateOrder only. Live writes need the deployed validator parameters and a Lace wallet.
-- The Cardano contracts have not been run on Preprod. The order script hash changes with each release.
-- The Midnight tests do not generate or verify real zero-knowledge proofs. The attestor is a trusted test role.
-- Pull requests #13, #14 and #15 are open and need review before they reach main.
+See the [blockchain handoff](blockchain-remaining.md) for deployed scripts and token configuration, the transaction builder and required signers, and the Midnight proof service. Report the plain ADA transfer and any fixture, validator, or simulator checks separately from live order actions.
