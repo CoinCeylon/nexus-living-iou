@@ -45,10 +45,12 @@ Run one test or module with `aiken check -m <name>`, for example `aiken check -m
 | --- | --- |
 | CreateOrder | Done: order NFT mint with all CreateOrder rules |
 | Senior and reserve policies | Done: mint or burn only inside a transition of the order whose datum names them |
-| RecordShipment, AcceptOrder, AcceptAfterDeadline | Next (card 02) |
-| RegisterChildPO, TransferForPO, FinanceSlice, SettleOrder | Card 03 |
+| RecordShipment, AcceptOrder, AcceptAfterDeadline | Done |
+| RegisterChildPO, TransferForPO (with the one-time reward), FinanceSlice, SettleOrder | Done |
 
-Until the transitions land, every spend of an order output fails. Do not create orders on Preprod yet: they could never move, and the script hash changes with each release.
+All actions live in `lib/living_iou/transition.ak`. Each action computes the one successor datum it allows. The transaction must carry exactly that datum, one order input and one order output, claim-token totals in the output that match the datum, the matching mint or burn, and the required signatures. The scenario is covered end to end in `transition.test.ak` (payouts of $55,000, $32,000 and $8,000).
+
+Datum list rules the app must mirror: a debit that reaches zero removes the balance entry, a credit updates the entry in place or appends one, and settlement adds the leftover reserve to tier-1's entry and clears `balances` and `reserve_cents`. Validity windows are `[from, until)`; `from` is the recorded timestamp.
 
 ## Deploying
 

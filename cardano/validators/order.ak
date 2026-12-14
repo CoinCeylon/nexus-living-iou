@@ -6,10 +6,10 @@ use cardano/assets.{PolicyId}
 use cardano/transaction.{OutputReference, Transaction}
 use living_iou/create
 use living_iou/fixtures
+use living_iou/transition
 use living_iou/types.{
-  AcceptAfterDeadline, AcceptOrder, AssetClass, CreateOrder, FinanceSlice,
-  OrderAction, OrderDatum, OrderMint, RecordShipment, RegisterChildPO,
-  SettleOrder, TransferForPO,
+  AcceptAfterDeadline, AssetClass, CreateOrder, OrderAction, OrderDatum,
+  OrderMint,
 }
 
 validator order(demo_usd: AssetClass) {
@@ -21,21 +21,11 @@ validator order(demo_usd: AssetClass) {
   spend(
     datum: Option<OrderDatum>,
     redeemer: OrderAction,
-    _own_ref: OutputReference,
-    _self: Transaction,
+    own_ref: OutputReference,
+    self: Transaction,
   ) {
-    expect Some(_datum) = datum
-    // Transitions are added action by action. Until then every spend fails,
-    // so no order output can be moved.
-    when redeemer is {
-      RegisterChildPO { .. } -> fail @"RegisterChildPO is not implemented yet"
-      RecordShipment { .. } -> fail @"RecordShipment is not implemented yet"
-      TransferForPO { .. } -> fail @"TransferForPO is not implemented yet"
-      FinanceSlice { .. } -> fail @"FinanceSlice is not implemented yet"
-      AcceptOrder { .. } -> fail @"AcceptOrder is not implemented yet"
-      AcceptAfterDeadline -> fail @"AcceptAfterDeadline is not implemented yet"
-      SettleOrder -> fail @"SettleOrder is not implemented yet"
-    }
+    expect Some(datum) = datum
+    transition.validate(demo_usd, datum, redeemer, own_ref, self)
   }
 
   else(_) {
@@ -63,10 +53,10 @@ test mint_handler_rejects_wrong_seed() fail {
   )
 }
 
-test spend_is_closed_until_transitions_exist() fail {
+test spend_handler_rejects_missing_datum() fail {
   order.spend(
     fixtures.demo_usd,
-    Some(fixtures.datum()),
+    None,
     AcceptAfterDeadline,
     fixtures.order_input(fixtures.datum()).output_reference,
     fixtures.create_tx(),
