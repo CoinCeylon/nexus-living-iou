@@ -1,11 +1,12 @@
-import { fixtureOrder, parseStage } from "../lib/order-source";
+import { loadOrder } from "../lib/load-order";
 import { FinalPayout, ClaimHolders, LinkedPayments, OrderHeader, Shell, StageNav } from "./components";
 import { TransactionLookup } from "./transaction-lookup";
 
 export default async function BuyerPage({ searchParams }: { searchParams: Promise<{ stage?: string | string[] }> }) {
-  const order = fixtureOrder(parseStage((await searchParams).stage));
+  const loaded = await loadOrder((await searchParams).stage);
+  const { order } = loaded;
   return (
-    <Shell title="Buyer workspace" subtitle="Sample order" current="buyer" stage={order.status}>
+    <Shell title="Buyer workspace" subtitle="Sample order" current="buyer" stage={order.status} loaded={loaded}>
       <section className="panel" aria-labelledby="order-title">
         <OrderHeader order={order} />
         <StageNav order={order} base="/" />

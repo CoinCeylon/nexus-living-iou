@@ -1,10 +1,12 @@
 import scenario from "../../../interfaces/scenario.json";
 import { usd } from "../../lib/format";
-import { alias, fixtureOrder, parseStage } from "../../lib/order-source";
+import { loadOrder } from "../../lib/load-order";
+import { alias } from "../../lib/order-source";
 import { BankOffer, ClaimHolders, FinalPayout, OrderHeader, Shell, StageNav } from "../components";
 
 export default async function FinancierPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
-  const order = fixtureOrder(parseStage((await searchParams).stage));
+  const loaded = await loadOrder((await searchParams).stage);
+  const { order } = loaded;
   const live = order.status === "Shipped" || order.status === "Accepted";
   const checks: [string, string][] = [
     ["Claim at least " + usd(scenario.financeMinimumCents), live ? "Passed" : "Not checked"],
@@ -13,7 +15,7 @@ export default async function FinancierPage({ searchParams }: { searchParams: Pr
     ["Order output is unspent", live ? "Passed" : "Not checked"],
   ];
   return (
-    <Shell title="Financier workspace" subtitle={alias.financier} current="financier" stage={order.status}>
+    <Shell title="Financier workspace" subtitle={alias.financier} current="financier" stage={order.status} loaded={loaded}>
       <section className="panel" aria-labelledby="order-title">
         <OrderHeader order={order} />
         <StageNav order={order} base="/financier" />

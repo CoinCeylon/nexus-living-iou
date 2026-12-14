@@ -1,17 +1,19 @@
 import scenario from "../../../interfaces/scenario.json";
 import { usd } from "../../lib/format";
-import { alias, fixtureOrder, parseStage, settlementFor, type Role } from "../../lib/order-source";
+import { loadOrder } from "../../lib/load-order";
+import { alias, settlementFor, type Role } from "../../lib/order-source";
 import { BankOffer, ClaimHolders, LinkedPayments, OrderHeader, Shell, StageNav } from "../components";
 
 const suppliers = ["tier1", "tier2", "tier3"] as const satisfies readonly Role[];
 
 export default async function SupplierPage({ searchParams }: { searchParams: Promise<{ stage?: string; who?: string }> }) {
   const params = await searchParams;
-  const order = fixtureOrder(parseStage(params.stage));
+  const loaded = await loadOrder(params.stage);
+  const { order } = loaded;
   const who = suppliers.find((role) => role === params.who) ?? "tier3";
   const held = BigInt(order.balances.find((b) => b.holder === order.roles[who])?.cents ?? "0");
   return (
-    <Shell title="Supplier workspace" subtitle={alias[who]} current="supplier" stage={order.status}>
+    <Shell title="Supplier workspace" subtitle={alias[who]} current="supplier" stage={order.status} loaded={loaded}>
       <section className="panel" aria-labelledby="order-title">
         <OrderHeader order={order} />
         <StageNav order={order} base={`/supplier?who=${who}`} />
