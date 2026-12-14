@@ -2,6 +2,14 @@
 
 Living IOU is a UniHack prototype for passing a buyer's payment promise to smaller suppliers. A supplier can hold its claim until settlement or sell it to a financier for early payment.
 
+## UniHack 2026
+
+Living IOU is for small suppliers who deliver goods long before a large buyer pays the factory, and for financiers who can advance cash against those claims. A pilot can start with one apparel buyer, its existing suppliers, and a financing partner. A small service fee on funded orders could support ongoing operation.
+
+Cardano validates who holds each share of the buyer's payment promise and how it moves. Midnight verifies eligibility against a committed snapshot while limiting disclosure. The walkthrough distinguishes scenario data, local contract checks, and live Preprod evidence.
+
+[Walkthrough video](docs/Living-IOU-Walkthrough.mp4) · [Run the walkthrough](docs/walkthrough.md) · [License](LICENSE) · [Earlier license notice](NOTICE)
+
 ## Development
 Web app: `cd web && npm ci && npm run dev` (Node 22 or newer). Cardano contracts: see [cardano/README.md](cardano/README.md) once PR #11 lands. Midnight proofs: see [midnight/README.md](midnight/README.md).
 
