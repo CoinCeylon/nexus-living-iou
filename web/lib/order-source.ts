@@ -1,106 +1,130 @@
-import type { ChildPoId, DecimalString, OrderSnapshot } from "../../interfaces/types";
-import scenario from "../../interfaces/scenario.json";
-// Node type stripping needs the .ts extension; tsconfig lacks allowImportingTsExtensions.
-// @ts-expect-error TS5097
-import { applyTransfer, fixtureOrder } from "./transfer-rules.ts";
-import type { TransferRejection, TransferRequest } from "./transfer-rules";
+import scenario from "../../interfaces/scenario.json" with { type: "json" };
+import type { Balance, ChildPo, OrderId, OrderSnapshot, OrderStatus, Roles } from "../../interfaces/types";
 
-export type TxStatus =
-  | { kind: "idle" }
-  | { kind: "awaiting-signature" }
-  | { kind: "submitted"; txHash: string }
-  | { kind: "confirmed"; txHash: string }
-  | { kind: "rejected"; reason: string }
-  | { kind: "cancelled" }
-  | { kind: "stale" }
-  | { kind: "indexer-delay"; txHash: string };
-
-export type ActivityEntry = { poId: ChildPoId; amountCents: DecimalString; txHash: string };
-
-export class MissingDependencyError extends Error {
-  dependency: string;
-  constructor(dependency: string) {
-    super(`Live order source is not available yet: missing ${dependency}`);
-    this.name = "MissingDependencyError";
-    this.dependency = dependency;
-  }
+/** The app reads orders only through this interface, so the fixture can be swapped for chain reads. */
+export interface OrderSource {
+  readonly kind: "fixture" | "chain";
+  getOrder(orderId: OrderId): Promise<OrderSnapshot>;
 }
 
-const STEP_DELAY_MS = 600;
+export const stages = ["Ordered", "Shipped", "Accepted", "Paid"] as const satisfies readonly OrderStatus[];
+export type Role = "buyer" | "tier1" | "tier2" | "tier3" | "financier";
 
-let order: OrderSnapshot = fixtureOrder(scenario);
-let activity: ActivityEntry[] = [];
+/** Fixture aliases, so every view tells the same story. */
+export const alias: Record<Role, string> = {
+  buyer: "BigBrand",
+  tier1: "Nimal’s factory",
+  tier2: "Kamala",
+  tier3: "Tier-3 supplier",
+  financier: "Financier",
+};
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const key = (byte: string) => byte.repeat(28);
+export const fixtureRoles: Roles = {
+  buyer: key("b1"), tier1: key("c1"), tier2: key("c2"), tier3: key("c3"),
+  financier: key("f1"), carrier: key("ca"), inspector: key("1e"),
+};
 
-export function orderSourceMode(): "fixture" | "live" {
-  return process.env.NEXT_PUBLIC_ORDER_SOURCE === "live" ? "live" : "fixture";
+export const fixtureOrderId: OrderId = `${"0d".repeat(28)}.${"ab".repeat(32)}`;
+const stateRef = `${"b2".repeat(32)}#0` as const;
+const commitment = "d0".repeat(32);
+const ref = (id: 1 | 2) => `${fixtureOrderId}/${id}` as const;
+
+const shippedAt = 1_800_000_000_000n;
+const dec = (value: bigint | string | number) => value.toString() as `${bigint}`;
+
+function childPos(): ChildPo[] {
+  return [
+    { id: ref(1), parentPoId: fixtureOrderId, payer: fixtureRoles.tier1, payee: fixtureRoles.tier2,
+      capCents: scenario.tier2PoCapCents as `${bigint}`, documentCommitment: commitment, fundedCents: scenario.tier2PoCapCents as `${bigint}` },
+    { id: ref(2), parentPoId: ref(1), payer: fixtureRoles.tier2, payee: fixtureRoles.tier3,
+      capCents: scenario.tier3PoCapCents as `${bigint}`, documentCommitment: commitment, fundedCents: scenario.tier3PoCapCents as `${bigint}` },
+  ];
 }
 
-export async function getOrder(): Promise<OrderSnapshot> {
-  if (orderSourceMode() === "live") {
-    throw new MissingDependencyError("Order reader from Yumeth (getOrder via Blockfrost)");
-  }
-  return structuredClone(order);
-}
-
-export function getActivity(): ActivityEntry[] {
-  return activity.map((a) => ({ ...a }));
-}
-
-export function resetFixture(): void {
-  order = fixtureOrder(scenario);
-  activity = [];
-}
-
-export function rejectionMessage(r: TransferRejection): string {
-  switch (r) {
-    case "stale":
-      return "Order changed — reloaded, try again";
-    case "not-positive":
-      return "Amount must be positive";
-    case "unknown-po":
-      return "Unknown purchase order";
-    case "wrong-status":
-      return "Order is not Shipped or Accepted";
-    case "over-balance":
-      return "Amount is above your available balance";
-    case "over-cap":
-      return "Amount is above this purchase order's limit";
-    case "over-parent-funding":
-      return "Amount is above what the parent purchase order has funded";
-  }
-}
-
-// Fake hash: the 64-hex part of the new stateRef.
-const fakeTxHash = (stateRef: string): string => stateRef.split("#")[0];
-
-export async function submitTransfer(
-  req: TransferRequest,
-  onStatus: (s: TxStatus) => void,
-): Promise<TxStatus> {
-  if (orderSourceMode() === "live") {
-    throw new MissingDependencyError("TransferForPO builder (Yumeth) and validator (Kavinda, card 03)");
-  }
-  const emit = (s: TxStatus): TxStatus => {
-    onStatus(s);
-    return s;
+/** The scenario order at one lifecycle stage. */
+export function fixtureOrder(status: OrderStatus): OrderSnapshot {
+  const before = scenario.balancesBeforeSettlement;
+  const term = BigInt(scenario.businessTermMs);
+  const shipped = status !== "Ordered";
+  const balances: Balance[] = shipped && status !== "Paid"
+    ? [
+        { holder: fixtureRoles.tier1, cents: before.tier1 as `${bigint}` },
+        { holder: fixtureRoles.tier2, cents: before.tier2 as `${bigint}` },
+        { holder: fixtureRoles.financier, cents: before.financier as `${bigint}` },
+      ]
+    : [];
+  const accepted = status === "Accepted" || status === "Paid";
+  const paid = status === "Paid";
+  return {
+    orderId: fixtureOrderId,
+    stateRef: stateRef,
+    status,
+    roles: fixtureRoles,
+    faceCents: scenario.faceCents as `${bigint}`,
+    termMs: scenario.businessTermMs as `${bigint}`,
+    shippedAt: shipped ? dec(shippedAt) : null,
+    acceptBy: shipped ? dec(shippedAt + BigInt(scenario.acceptanceWindowMs)) : null,
+    maturityAt: shipped ? dec(shippedAt + term) : null,
+    acceptedAt: accepted ? dec(shippedAt + 5n * 86_400_000n) : null,
+    settledAt: paid ? dec(shippedAt + term) : null,
+    balances,
+    reserveCents: shipped && !paid ? (accepted ? before.reserve : "900000" as string) as `${bigint}` : "0",
+    appliedDeductionCents: accepted ? scenario.inspectionDeductionCents as `${bigint}` : "0",
+    rewardApplied: shipped,
+    childPos: shipped ? childPos() : [],
+    shipmentDocCommitment: shipped ? commitment : null,
+    inspectionDocCommitment: accepted ? commitment : null,
+    payouts: paid
+      ? [
+          { holder: fixtureRoles.tier1, cents: scenario.settlementCents.tier1 as `${bigint}` },
+          { holder: fixtureRoles.tier2, cents: scenario.settlementCents.tier2 as `${bigint}` },
+          { holder: fixtureRoles.financier, cents: scenario.settlementCents.financier as `${bigint}` },
+        ]
+      : [],
   };
+}
 
-  emit({ kind: "awaiting-signature" });
-  await sleep(STEP_DELAY_MS);
+export const fixtureOrderSource: OrderSource = {
+  kind: "fixture",
+  async getOrder(orderId) {
+    if (orderId !== fixtureOrderId) throw new Error("Unknown fixture order");
+    return fixtureOrder("Shipped");
+  },
+};
 
-  const result = applyTransfer(order, req);
-  if (!result.ok) {
-    if (result.reason === "stale") return emit({ kind: "stale" });
-    return emit({ kind: "rejected", reason: rejectionMessage(result.reason) });
-  }
+export function parseStage(value: string | string[] | undefined): OrderStatus {
+  const picked = Array.isArray(value) ? value[0] : value;
+  return stages.find((stage) => stage === picked) ?? "Shipped";
+}
 
-  const txHash = fakeTxHash(result.order.stateRef);
-  // Commit before the delay so a concurrent call with the same expectedStateRef hits "stale".
-  order = result.order;
-  activity = [{ poId: req.poId, amountCents: req.amountCents, txHash }, ...activity];
-  emit({ kind: "submitted", txHash });
-  await sleep(STEP_DELAY_MS);
-  return emit({ kind: "confirmed", txHash });
+export function roleOf(order: OrderSnapshot, holder: string): Role | "other" {
+  const entry = (["buyer", "tier1", "tier2", "tier3", "financier"] as const).find((role) => order.roles[role] === holder);
+  return entry ?? "other";
+}
+
+/** Who holds each claim, with fixture aliases. Includes the reserve while it exists. */
+export function claimHolders(order: OrderSnapshot) {
+  const rows = order.balances.map((b) => ({ label: alias[roleOf(order, b.holder) as Role] ?? "Other holder", cents: b.cents }));
+  if (BigInt(order.reserveCents) > 0n) rows.push({ label: `Reserve (${alias.tier1})`, cents: order.reserveCents });
+  return rows;
+}
+
+/** Amount a role is paid at settlement, from the order's payouts or the scenario before settlement. */
+export function settlementFor(order: OrderSnapshot, role: Role): bigint {
+  const holder = order.roles[role];
+  if (order.status === "Paid") return BigInt(order.payouts.find((p) => p.holder === holder)?.cents ?? "0");
+  const balance = BigInt(order.balances.find((b) => b.holder === holder)?.cents ?? "0");
+  return role === "tier1" ? balance + BigInt(order.reserveCents) : balance;
+}
+
+/** The linked PO payments in this order, with payer and payee aliases. */
+export function poPayments(order: OrderSnapshot) {
+  return order.childPos.map((po) => ({
+    id: po.id,
+    from: alias[roleOf(order, po.payer) as Role] ?? "Other",
+    to: alias[roleOf(order, po.payee) as Role] ?? "Other",
+    funded: po.fundedCents,
+    cap: po.capCents,
+  }));
 }

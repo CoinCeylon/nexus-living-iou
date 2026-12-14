@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { TxStatus } from "../../lib/order-source";
+import type { TxStatus } from "../../lib/transfer-flow";
 import { adaToLovelace, connectLace, LaceNotInstalledError, sendTestAda, SignatureCancelledError, type WalletInfo } from "../../lib/wallet";
 
 type Connection =

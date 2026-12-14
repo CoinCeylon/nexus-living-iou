@@ -1,0 +1,33 @@
+{
+  "description": "Serialization vectors for CreateOrder. All keys, hashes and policy IDs are placeholders, not real wallets or deployed scripts. Data is CBOR hex as Aiken serialises it (indefinite-length lists). Compare decoded Plutus Data, not raw bytes: a definite-length encoding of the same Data is equally valid on-chain.",
+  "aikenTest": "lib/living_iou/vectors.test.ak checks every hex value below.",
+  "seed": {
+    "txHash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "outputIndex": 0
+  },
+  "orderNftName": "f8bf12ec5b79ad39f082b38954ac028225f08199b702fae7cd912e7d91956bf6",
+  "orderNftNameRule": "blake2b_256(seedTxHashBytes ++ uint32BigEndian(outputIndex))",
+  "orderId": "<order script hash>.f8bf12ec5b79ad39f082b38954ac028225f08199b702fae7cd912e7d91956bf6",
+  "roles": {
+    "buyer": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+    "tier1": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "tier2": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+    "tier3": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "financier": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+    "carrier": "cacacacacacacacacacacacacacacacacacacacacacacacacacacaca",
+    "inspector": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+  },
+  "faceCents": "10000000",
+  "termMs": "7776000000",
+  "seniorPolicy": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+  "reservePolicy": "4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e",
+  "demoUsd": {
+    "policyId": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+    "assetName": "44656d6f555344"
+  },
+  "cbor": {
+    "initialOrderDatum": "d8799fd87980d8799f581cb1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1581cc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1581cc2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2581cc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3581cf1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1581ccacacacacacacacacacacacacacacacacacacacacacacacacacacaca581c1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1eff1a009896801b00000001cf7c5800d87a80d87a80d87a80d87a80d87a80800000d8798080d87a80d87a8080581c5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e581c4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4eff",
+    "createOrderMintRedeemer": "d8799fd8799f5820a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a100ffff",
+    "demoUsdParameter": "d8799f581cd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d04744656d6f555344ff"
+  }
+}

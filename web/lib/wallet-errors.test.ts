@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyWalletError } from "../lib/wallet-errors.ts";
+import { classifyWalletError } from "./wallet-errors.ts";
 
 test("CIP-30 decline code 2 is cancelled", () => {
   assert.equal(classifyWalletError({ code: 2 }), "cancelled");

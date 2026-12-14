@@ -1,0 +1,175 @@
+pragma language_version >= 0.20;
+
+import CompactStandardLibrary;
+
+// Living IOU eligibility proofs. See ../README.md and ../../interfaces/README.md.
+//
+// The trusted attestor reads confirmed Cardano state and posts salted
+// commitments. Provers open a commitment privately through witnesses. Only the
+// commitment, challenge, expiry, minimum and the result are public.
+
+export struct FinancingSnapshot {
+  orderName: Bytes<32>;    // 32-byte order NFT asset name
+  stateTx: Bytes<32>;      // consumed order output: transaction hash
+  stateIndex: Uint<32>;    // consumed order output: index
+  holder: Bytes<32>;       // 28-byte payment-key hash, zero-padded on the right
+  amountCents: Uint<64>;   // exact claim balance of the holder
+  maturityMs: Uint<64>;    // UTC POSIX milliseconds
+  status: Uint<8>;         // 1 = Shipped, 2 = Accepted
+  rating: Uint<8>;         // BBB=1, A=2, AA=3, AAA=4
+  nonce: Bytes<32>;        // attestor-chosen salt
+}
+
+export struct ReachRow {
+  tier: Uint<8>;           // 1 = tier-1 -> tier-2 PO, 2 = tier-2 -> tier-3 PO
+  payee: Bytes<32>;        // 28-byte payment-key hash, zero-padded on the right
+  fundedCents: Uint<64>;   // cumulative funded cents on the child PO
+}
+
+export struct ReachSnapshot {
+  orderName: Bytes<32>;
+  stateTx: Bytes<32>;
+  stateIndex: Uint<32>;
+  row1: ReachRow;
+  row2: ReachRow;
+  nonce: Bytes<32>;
+}
+
+export struct ReachResult {
+  distinctSupplierCount: Uint<8>;
+  uniquePassedCents: Uint<64>;
+}
+
+// Attestor public key, set once at deployment.
+export ledger attestor: Bytes<32>;
+// Live snapshot commitments. Revoking one makes its proofs fail.
+export ledger financingSnapshots: Set<Bytes<32>>;
+export ledger reachSnapshots: Set<Bytes<32>>;
+// Challenge -> the one Cardano transaction hash it is reserved to.
+export ledger reservations: Map<Bytes<32>, Bytes<32>>;
+
+witness attestorSecret(): Bytes<32>;
+witness financingSnapshot(): FinancingSnapshot;
+witness reachSnapshot(): ReachSnapshot;
+
+constructor(attestorKey: Bytes<32>) {
+  attestor = disclose(attestorKey);
+}
+
+// Domain tags keep the financing and reach commitments from colliding.
+circuit financingTag(): Bytes<32> {
+  return pad(32, "living-iou:financing:v1");
+}
+
+circuit reachTag(): Bytes<32> {
+  return pad(32, "living-iou:reach:v1");
+}
+
+circuit attestorKeyOf(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "living-iou:attestor:v1"), secret]);
+}
+
+circuit requireAttestor(): [] {
+  assert(attestorKeyOf(attestorSecret()) == attestor, "Only the attestor may do this");
+}
+
+export circuit financingCommitment(s: FinancingSnapshot): Bytes<32> {
+  return persistentHash<Vector<9, Bytes<32>>>([
+    financingTag(),
+    s.orderName,
+    s.stateTx,
+    (s.stateIndex as Field) as Bytes<32>,
+    s.holder,
+    (s.amountCents as Field) as Bytes<32>,
+    (s.maturityMs as Field) as Bytes<32>,
+    ((s.status as Field) + 256 * (s.rating as Field)) as Bytes<32>,
+    s.nonce
+  ]);
+}
+
+export circuit reachCommitment(s: ReachSnapshot): Bytes<32> {
+  return persistentHash<Vector<10, Bytes<32>>>([
+    reachTag(),
+    s.orderName,
+    s.stateTx,
+    (s.stateIndex as Field) as Bytes<32>,
+    (s.row1.tier as Field) as Bytes<32>,
+    s.row1.payee,
+    (s.row1.fundedCents as Field) as Bytes<32>,
+    ((s.row2.tier as Field) + 256 * (s.row2.fundedCents as Field)) as Bytes<32>,
+    s.row2.payee,
+    s.nonce
+  ]);
+}
+
+// Attestor: post a snapshot of the current order output.
+export circuit registerFinancingSnapshot(commitment: Bytes<32>): [] {
+  requireAttestor();
+  financingSnapshots.insert(disclose(commitment));
+}
+
+export circuit registerReachSnapshot(commitment: Bytes<32>): [] {
+  requireAttestor();
+  reachSnapshots.insert(disclose(commitment));
+}
+
+// Attestor: withdraw a snapshot once its order output is spent.
+export circuit revokeFinancingSnapshot(commitment: Bytes<32>): [] {
+  requireAttestor();
+  financingSnapshots.remove(disclose(commitment));
+}
+
+export circuit revokeReachSnapshot(commitment: Bytes<32>): [] {
+  requireAttestor();
+  reachSnapshots.remove(disclose(commitment));
+}
+
+// Financing eligibility. Public: commitment, challenge, expiry, minimum.
+// Private: the opening. Returns true only when every rule holds.
+export circuit proveFinancing(
+  commitment: Bytes<32>,
+  challenge: Bytes<32>,
+  expiryMs: Uint<64>,
+  expirySeconds: Uint<64>,
+  minimumCents: Uint<64>
+): Boolean {
+  const s = financingSnapshot();
+  assert(financingCommitment(s) == commitment, "Opening does not match the commitment");
+  assert(financingSnapshots.member(disclose(commitment)), "Snapshot is not registered or was revoked");
+  // The ledger clock counts seconds, the interface counts milliseconds.
+  assert((expirySeconds as Field) * 1000 == (expiryMs as Field), "Expiry units disagree");
+  assert(blockTimeLt(disclose(expirySeconds)), "Challenge expired");
+  assert(s.maturityMs >= expiryMs, "Challenge outlives maturity");
+  assert(s.status == 1 || s.status == 2, "Order is not Shipped or Accepted");
+  assert(s.amountCents >= minimumCents, "Amount is below the minimum");
+  assert(s.rating >= 2, "Buyer rating is below A");
+  return disclose(true);
+}
+
+// Reserve a challenge to one transaction hash. A retry of the same hash is
+// accepted. A different hash for the same challenge is refused.
+export circuit reserveChallenge(challenge: Bytes<32>, txHash: Bytes<32>): [] {
+  const c = disclose(challenge);
+  const h = disclose(txHash);
+  if (reservations.member(c)) {
+    assert(reservations.lookup(c) == h, "Challenge is reserved to another transaction");
+  } else {
+    reservations.insert(c, h);
+  }
+}
+
+// Buyer reach: two distinct funded suppliers, and only the tier-1 -> tier-2
+// funding counts toward the passed amount (the tier-2 -> tier-3 transfer is
+// already part of it).
+export circuit proveReach(commitment: Bytes<32>): ReachResult {
+  const s = reachSnapshot();
+  assert(reachCommitment(s) == commitment, "Opening does not match the commitment");
+  assert(reachSnapshots.member(disclose(commitment)), "Snapshot is not registered or was revoked");
+  assert(s.row1.tier == 1 && s.row2.tier == 2, "Rows must be the tier-1 and tier-2 POs");
+  assert(s.row1.fundedCents > 0 && s.row2.fundedCents > 0, "Both POs must be funded");
+  assert(s.row1.payee != s.row2.payee, "Suppliers must be distinct");
+  return disclose(ReachResult {
+    distinctSupplierCount: 2,
+    uniquePassedCents: s.row1.fundedCents
+  });
+}

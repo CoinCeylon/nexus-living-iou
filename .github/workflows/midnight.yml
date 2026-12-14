@@ -1,0 +1,30 @@
+name: Midnight proofs
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["midnight/**", "interfaces/**", ".github/workflows/midnight.yml"]
+  pull_request:
+    paths: ["midnight/**", "interfaces/**", ".github/workflows/midnight.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: midnight
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Compact toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/compact" update 0.37.0
+      - run: npm ci
+      - run: npm test

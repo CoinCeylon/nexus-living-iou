@@ -136,3 +136,20 @@ button[aria-busy="true"]:disabled { cursor: wait; }
 .grid-5 .stat-value { font-size: clamp(1.2rem, 2vw, 1.7rem); }
 .grid-2 .stat-value { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .page-header-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+/* Transaction status lines (action check, lookup, tracker) */
+h3 { margin: 1.2rem 0 .3rem; font-size: 1rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85em; overflow-wrap: anywhere; }
+.tx { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0; padding: .85rem 1.1rem; border-radius: .9rem; border: 1px solid rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .08); color: var(--highlight); }
+.tx[data-phase="confirmed"] { border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .08); color: var(--success); }
+.tx[data-phase="rejected"] { border-color: rgba(239, 68, 68, .4); background: rgba(239, 68, 68, .08); color: #fca5a5; }
+.tx[data-phase="stale"] { border-color: rgba(245, 158, 11, .4); background: rgba(245, 158, 11, .08); color: var(--warning); }
+.panel form button, .card form button { margin-top: 1rem; }
+.hero-card .stages a { color: rgba(255, 255, 255, .8); border-color: rgba(255, 255, 255, .35); }
+.hero-card .stages a[aria-current] { background: #fff; color: #1646c9; border-color: #fff; }
+.check-ok { color: var(--success); }
+.check-fail { color: #fca5a5; }
+.sub-value { margin: .2rem 0 0; font-size: .8rem; color: var(--muted); }
+.hero-card .stepper > * { color: rgba(255, 255, 255, .75); border-color: rgba(255, 255, 255, .35); }
+.hero-card .stepper > [data-state="done"] { color: #fff; background: rgba(34, 197, 94, .35); border-color: rgba(255, 255, 255, .45); }
+.hero-card .stepper > [data-state="current"] { color: #1646c9; background: #fff; border-color: #fff; }
