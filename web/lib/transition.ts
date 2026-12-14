@@ -58,7 +58,7 @@ const isCommitment = (value: string) => /^[0-9a-f]{64}$/.test(value);
  * the successor order. Throws ActionError with a reason the UI can show.
  */
 export function preflight(order: OrderSnapshot, action: UpdateAction): Preflight {
-  need(action.expectedStateRef === order.stateRef, "stale_state", "The order changed since this action was built. Reload the order and build again.");
+  need(action.orderId === order.orderId && action.expectedStateRef === order.stateRef, "stale_state", "The order changed since this action was built. Reload the order and build again.");
   need(/^[0-9]+$/.test(action.from) && /^[0-9]+$/.test(action.until), "window", "The validity window must be decimal milliseconds");
   const from = big(action.from);
   const until = big(action.until);
@@ -90,7 +90,7 @@ export function preflight(order: OrderSnapshot, action: UpdateAction): Preflight
       const open = order.status === "Ordered" || (order.status === "Shipped" && before(big(req(order.acceptBy, "The acceptance deadline"))));
       need(open, "deadline", "Purchase orders can be registered while Ordered, or Shipped before the acceptance deadline");
       need(index === 1 || index === 2, "po", "A child PO is orderId/1 or orderId/2");
-      need(po.id.startsWith(`${order.orderId}/`), "po", "This PO belongs to another order");
+      need(po.id === `${order.orderId}/${index}`, "po", "This PO belongs to another order");
       const parentId = index === 1 ? order.orderId : `${order.orderId}/1`;
       need(po.parentPoId === parentId, "parent", "The parent must be the previous PO in the chain");
       need(index === 1 || order.childPos.some((c) => c.id === parentId), "parent", "Register the parent PO before the child");

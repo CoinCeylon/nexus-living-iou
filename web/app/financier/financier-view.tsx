@@ -90,7 +90,7 @@ export function FinancierView({ order: loadedOrder, source }: { order: OrderSnap
         <p className="muted" id="buy-blocked">{BUY_BLOCKED}</p>
       </section>
 
-      <BankOffer order={order} />
+      <BankOffer order={order} live={source === "chain"} />
       <ClaimHolders order={order} />
       <FinalPayout order={order} />
     </>

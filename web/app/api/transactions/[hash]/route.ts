@@ -1,4 +1,4 @@
-import { isTransactionHash, lookupPreprodTransaction } from "../../../../lib/blockfrost";
+import { demeterPreprodApiKey, isTransactionHash, lookupPreprodTransaction } from "../../../../lib/demeter";
 
 export async function GET(_request: Request, context: { params: Promise<{ hash: string }> }) {
   const { hash } = await context.params;
@@ -6,14 +6,14 @@ export async function GET(_request: Request, context: { params: Promise<{ hash: 
     return Response.json({ status: "error", message: "Enter a 64-character hexadecimal transaction hash." }, { status: 400 });
   }
 
-  const projectId = process.env.BLOCKFROST_PREPROD_PROJECT_ID?.trim();
-  if (!projectId) {
-    return Response.json({ status: "error", message: "Preprod lookup needs a server-side Blockfrost project ID." }, { status: 503 });
+  const apiKey = demeterPreprodApiKey();
+  if (!apiKey) {
+    return Response.json({ status: "error", message: "Preprod lookup needs a Demeter API key on the server." }, { status: 503 });
   }
 
   try {
-    return Response.json(await lookupPreprodTransaction(hash, projectId));
+    return Response.json(await lookupPreprodTransaction(hash, apiKey));
   } catch {
-    return Response.json({ status: "error", message: "Blockfrost is unavailable. Try the lookup again." }, { status: 502 });
+    return Response.json({ status: "error", message: "Demeter is unavailable. Try again." }, { status: 502 });
   }
 }

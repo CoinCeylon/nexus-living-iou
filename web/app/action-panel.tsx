@@ -10,7 +10,8 @@ type Reply =
 
 /** Preflight an order action with the validator's rules. Signing needs the wallet and the Cardano builder. */
 export function ActionPanel(props: {
-  stage: string; stateRef: string; orderId: string; from: string; until: string;
+  stage: string; stateRef: string; orderId: string; live: boolean;
+  fixtureTime: string; maturityAt: string | null;
   suppliers: { label: string; key: string }[]; pos: { id: string; label: string }[];
   doc: string;
 }) {
@@ -21,7 +22,11 @@ export function ActionPanel(props: {
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const base = { orderId: props.orderId, expectedStateRef: props.stateRef, from: props.from, until: props.until };
+    const from = props.live
+      ? BigInt(Date.now())
+      : BigInt((kind === "SettleOrder" ? props.maturityAt : null) ?? props.fixtureTime);
+    const until = from + (props.live ? 30_000n : 1n);
+    const base = { orderId: props.orderId, expectedStateRef: props.stateRef, from: String(from), until: String(until) };
     const action =
       kind === "TransferForPO" ? { ...base, action: kind, poId: String(data.get("po")), amountCents: String(data.get("cents")) }
       : kind === "FinanceSlice" ? { ...base, action: kind, supplier: String(data.get("supplier")), quoteCents: String(data.get("cents")) }
@@ -67,7 +72,7 @@ export function ActionPanel(props: {
       <div aria-live="polite">
         {reply?.status === "ready" && (
           <p className="tx" data-phase="awaiting_signature">
-            <strong>{phaseLabel.awaiting_signature}</strong> The action passes the order rules. It needs {reply.signers.length} signature(s).
+            <strong>Preflight passed.</strong> The action passes the order rules. It needs {reply.signers.length} signature(s).
             The transaction builder and wallet are not connected here, so nothing is submitted.
           </p>
         )}

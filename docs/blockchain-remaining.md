@@ -8,7 +8,7 @@ Status as of 14 December 2026. PRs: #11 (Cardano base), #13 (transitions), #14 (
 
 | Need | Why | Who |
 | --- | --- | --- |
-| A Blockfrost Preprod project ID | Order reads, fee parameters, transaction lookup and submission | Yumeth |
+| A Demeter Cardano Preprod API key | Order reads, fee parameters, transaction lookup and submission | Yumeth |
 | Lace wallets on Preprod with test ADA (faucet) | One per role: buyer, tier-1, tier-2, tier-3, financier, carrier, inspector. Seven distinct payment keys are required | Everyone |
 | A Demo USD test token | Settlement and financing quotes are paid in it. One token unit per cent | Kavinda |
 | Docker and the local Midnight network | Real proofs and the attestor contract | Sachintha |
