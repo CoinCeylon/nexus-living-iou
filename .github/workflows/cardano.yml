@@ -1,0 +1,28 @@
+name: Cardano contracts
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["cardano/**", ".github/workflows/cardano.yml"]
+  pull_request:
+    paths: ["cardano/**", ".github/workflows/cardano.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  aiken:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cardano
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with:
+          version: v1.1.24
+      - run: aiken fmt --check
+      - run: aiken check -D
+      - run: aiken build
+      - name: Check the committed blueprint is up to date
+        run: git diff --exit-code -- plutus.json || { echo "::error::plutus.json is stale. Run 'aiken build' in cardano/ and commit it."; exit 1; }
