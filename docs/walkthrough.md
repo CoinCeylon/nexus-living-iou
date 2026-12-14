@@ -40,4 +40,4 @@ git clone https://github.com/CoinCeylon/nexus-living-iou && cd nexus-living-iou
 
 ## Live order steps still pending
 
-See the [blockchain handoff](blockchain-remaining.md) for deployed scripts and token configuration, the transaction builder and required signers, and the Midnight proof service. Report the plain ADA transfer and any fixture, validator, or simulator checks separately from live order actions.
+Still to do for live order actions: deploy the scripts and the Demo USD token on Preprod, build and sign order transactions in the app, and run the Midnight proofs and attestor on a local network. Report the plain ADA transfer and any fixture, validator, or simulator checks separately from live order actions.
