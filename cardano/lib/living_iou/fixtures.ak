@@ -10,6 +10,7 @@ use cardano/transaction.{
 }
 use living_iou/create
 use living_iou/policy
+use living_iou/transition
 use living_iou/types.{AssetClass, OrderDatum, Roles}
 
 pub const order_policy: ByteArray =
@@ -68,12 +69,17 @@ pub fn datum() -> OrderDatum {
   )
 }
 
-/// An order output holding 2 ADA, the NFT and `datum`.
+/// An order output holding 2 ADA, the NFT, the claim tokens that `datum`
+/// accounts for, and `datum`.
 pub fn order_output(datum: OrderDatum) -> Output {
   Output {
     address: order_address(),
-    value: assets.from_lovelace(2_000_000)
-      |> assets.add(order_policy, nft_name(), 1),
+    value: transition.expected_output_value(
+      order_policy,
+      nft_name(),
+      2_000_000,
+      datum,
+    ),
     datum: InlineDatum(datum),
     reference_script: None,
   }
