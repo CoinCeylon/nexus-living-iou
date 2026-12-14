@@ -1,7 +1,17 @@
+import { BlockfrostProvider } from "@meshsdk/core";
+
 export const demeterPreprod = "https://cardano-preprod.blockfrost-m1.dmtr.host/api/v0";
 
 export function demeterPreprodApiKey() {
   return process.env.DEMETER_PREPROD_API_KEY?.trim();
+}
+
+/** Mesh authenticates Demeter through the endpoint hostname. Keep this on the server. */
+export function demeterMeshProvider(apiKey: string) {
+  if (!/^[a-zA-Z0-9_-]{1,63}$/.test(apiKey)) throw new Error("Invalid Demeter port key");
+  const endpoint = new URL(demeterPreprod);
+  endpoint.hostname = `${apiKey}.${endpoint.hostname}`;
+  return new BlockfrostProvider(endpoint.href);
 }
 
 export const isTransactionHash = (value: string) => /^[0-9a-f]{64}$/.test(value);
