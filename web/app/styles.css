@@ -32,3 +32,5 @@ h3 { margin: 1rem 0 .3rem; }
 .tx { display: flex; gap: .5rem; align-items: center; margin: .8rem 0; padding: .6rem .8rem; border-radius: .5rem; background: #eef3f0; }
 .tx[data-phase="confirmed"] { background: #def1e8; }
 .tx[data-phase="rejected"], .tx[data-phase="stale"] { background: #f9e3df; color: #6b1f12; }
+select { font: inherit; padding: .65rem .8rem; border-radius: .4rem; border: 1px solid #75897f; width: 100%; background: white; }
+code { font-size: .85em; }

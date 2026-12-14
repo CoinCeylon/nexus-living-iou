@@ -8,6 +8,7 @@ The buyer page previews the four order stages with the shared scenario. To look 
 
 - `/` is the buyer view, `/supplier?who=tier1|tier2|tier3` the supplier view and `/financier` the financier view. Each takes `?stage=Ordered|Shipped|Accepted|Paid`. All show who holds each claim, the linked supplier payments, the early payment offer and the final payout, with fixture aliases and test amounts.
 - `lib/order-source.ts` is the data adapter. The pages use the fixture today. Replace it with a chain-backed `OrderSource` (`getOrder(orderId)`) when the validator is deployed.
+- To read a live order, set `LIVING_IOU_ORDER_ID` (`policyId.assetName`), `LIVING_IOU_SENIOR_POLICY`, `LIVING_IOU_RESERVE_POLICY` and `BLOCKFROST_PREPROD_PROJECT_ID`. `lib/chain-order-source.ts` finds the one output holding the order NFT, decodes its inline datum (`lib/order-datum.ts`) and refuses an order whose datum names other claim policies. The header then reads "Live Preprod data". A failed read shows the reason and the fixture, never fixture data labelled as live.
 - `lib/tx-status.ts` defines the five action states: waiting for signature, submitted, confirmed, rejected and stale. A submitted transaction stays pending until the indexer reports it.
 
 ## Wallet integration

@@ -2,10 +2,11 @@ import Link from "next/link";
 import scenario from "../../interfaces/scenario.json";
 import type { OrderSnapshot } from "../../interfaces/types";
 import { usd } from "../lib/format";
+import type { LoadedOrder } from "../lib/load-order";
 import { alias, claimHolders, poPayments, stages, type Role } from "../lib/order-source";
 
-export function Shell({ title, subtitle, current, stage, children }: {
-  title: string; subtitle: string; current: "buyer" | "supplier" | "financier"; stage: string; children: React.ReactNode;
+export function Shell({ title, subtitle, current, stage, loaded, children }: {
+  title: string; subtitle: string; current: "buyer" | "supplier" | "financier"; stage: string; loaded: LoadedOrder; children: React.ReactNode;
 }) {
   const views = [["buyer", "/"], ["supplier", "/supplier"], ["financier", "/financier"]] as const;
   return (
@@ -13,7 +14,8 @@ export function Shell({ title, subtitle, current, stage, children }: {
       <header>
         <p className="brand">Living IOU</p>
         <h1>{title}</h1>
-        <p className="muted">{subtitle} · Fixture data · Demo USD, test values only</p>
+        <p className="muted">{subtitle} · {loaded.source === "chain" ? "Live Preprod data" : "Fixture data"} · Demo USD, test values only</p>
+        {loaded.source === "error" && <p className="tx" data-phase="rejected" role="alert">Live read failed: {loaded.message} Showing the fixture instead.</p>}
         <nav className="stages" aria-label="Workspace">
           {views.map(([name, href]) => (
             <Link key={name} href={`${href}?stage=${stage}`} aria-current={name === current ? "page" : undefined}>
