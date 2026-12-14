@@ -1,43 +1,30 @@
-import scenario from "../../../interfaces/scenario.json";
-import { usd } from "../../lib/format";
+import type { Metadata } from "next";
 import { loadOrder } from "../../lib/load-order";
-import { alias, settlementFor, type Role } from "../../lib/order-source";
+import { alias } from "../../lib/order-source";
+import { freshShipped } from "../../lib/transfer-flow";
 import { ActionPanel } from "../action-panel";
-import { BankOffer, ClaimHolders, LinkedPayments, OrderHeader, Shell, StageNav } from "../components";
+import { BankOffer, Shell, StageNav } from "../components";
+import { SupplierDashboard } from "./supplier-dashboard";
 
-const suppliers = ["tier1", "tier2", "tier3"] as const satisfies readonly Role[];
+export const metadata: Metadata = { title: "Supplier · Living IOU" };
 
-export default async function SupplierPage({ searchParams }: { searchParams: Promise<{ stage?: string; who?: string }> }) {
-  const params = await searchParams;
-  const loaded = await loadOrder(params.stage);
+const suppliers = ["tier1", "tier2", "tier3"] as const;
+
+export default async function SupplierPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
+  const loaded = await loadOrder((await searchParams).stage);
   const { order } = loaded;
-  const who = suppliers.find((role) => role === params.who) ?? "tier3";
-  const held = BigInt(order.balances.find((b) => b.holder === order.roles[who])?.cents ?? "0");
+  const live = loaded.source === "chain";
+  // The fixture demo starts right after shipment, before any supplier is paid.
+  const demoStart = loaded.source === "fixture" && order.status === "Shipped";
+  const start = demoStart ? freshShipped(order) : order;
   return (
-    <Shell title="Supplier workspace" subtitle={alias[who]} current="supplier" stage={order.status} loaded={loaded}>
-      <section className="panel" aria-labelledby="order-title">
-        <OrderHeader order={order} />
-        <StageNav order={order} base={`/supplier?who=${who}`} />
-        <nav className="stages" aria-label="Supplier">
-          {suppliers.map((role) => <a key={role} href={`?stage=${order.status}&who=${role}`} aria-current={role === who ? "true" : undefined}>{alias[role]}</a>)}
-        </nav>
-        <dl>
-          <div><dt>Claim you hold now</dt><dd>{usd(held)}</dd></div>
-          <div><dt>You are paid at maturity</dt><dd>{usd(settlementFor(order, who))}</dd></div>
-        </dl>
-        {who === "tier3" && loaded.source !== "chain" && order.status !== "Ordered" && (
-          <p className="muted">
-            {alias.tier3} received {usd(scenario.tier3PoCapCents)} from {alias.tier2} and sold that claim to the {alias.financier} for {usd(scenario.financingQuoteCents)} in early payment.
-          </p>
-        )}
-        <p className="muted">This screen checks proposed actions. It cannot submit order transactions yet.</p>
-      </section>
-      <ClaimHolders order={order} />
-      <LinkedPayments order={order} />
-      <BankOffer order={order} live={loaded.source === "chain"} />
+    <Shell title="Supplier workspace" subtitle="Pay your suppliers with claims from the order" loaded={loaded}>
+      <StageNav order={order} base="/supplier" />
+      <SupplierDashboard key={`${loaded.source}-${order.status}-${order.stateRef}`} initial={start} mode={live ? "live" : loaded.source === "error" ? "unavailable" : "fixture"} demoStart={demoStart} />
+      <BankOffer order={order} live={live} />
       <ActionPanel
         stage={order.status} stateRef={order.stateRef} orderId={order.orderId}
-        live={loaded.source === "chain"} fixtureTime={order.acceptedAt ?? order.shippedAt ?? "1800000000000"} maturityAt={order.maturityAt}
+        live={live} fixtureTime={order.acceptedAt ?? order.shippedAt ?? "1800000000000"} maturityAt={order.maturityAt}
         suppliers={suppliers.map((role) => ({ label: alias[role], key: order.roles[role] }))}
         pos={order.childPos.map((po) => ({ id: po.id, label: po.id.endsWith("/1") ? `${alias.tier1} → ${alias.tier2}` : `${alias.tier2} → ${alias.tier3}` }))}
         doc={order.shipmentDocCommitment ?? "d0".repeat(32)}

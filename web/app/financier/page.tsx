@@ -1,28 +1,17 @@
-import scenario from "../../../interfaces/scenario.json";
-import { usd } from "../../lib/format";
+import type { Metadata } from "next";
 import { loadOrder } from "../../lib/load-order";
-import { alias } from "../../lib/order-source";
-import { financingChecks } from "../../lib/eligibility";
-import { BankOffer, ClaimHolders, FinalPayout, OrderHeader, Shell, StageNav } from "../components";
+import { Shell, StageNav } from "../components";
+import { FinancierView } from "./financier-view";
+
+export const metadata: Metadata = { title: "Financier · Living IOU" };
 
 export default async function FinancierPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
   const loaded = await loadOrder((await searchParams).stage);
   const { order } = loaded;
-  const held = order.balances.find((x) => x.holder === order.roles.tier3)?.cents;
-  const claim = BigInt(held ?? (loaded.source === "chain" ? "0" : scenario.balancesBeforeSettlement.financier));
-  const checks = financingChecks(order, claim);
   return (
-    <Shell title="Financier workspace" subtitle={alias.financier} current="financier" stage={order.status} loaded={loaded}>
-      <section className="panel" aria-labelledby="order-title">
-        <OrderHeader order={order} />
-        <StageNav order={order} base="/financier" />
-        <h3>Eligibility preview</h3>
-        <dl>{checks.map((c) => <div key={c.label}><dt>{c.label}</dt><dd>{c.ok ? "Passed" : "Not met"} · {c.detail}</dd></div>)}</dl>
-        <p className="muted">These checks use the test credit rating. A verified Midnight proof is required before financing.</p>
-      </section>
-      <BankOffer order={order} live={loaded.source === "chain"} />
-      <ClaimHolders order={order} />
-      <FinalPayout order={order} />
+    <Shell title="Financier workspace" subtitle="Buy supplier claims early, priced on the buyer’s credit" loaded={loaded}>
+      <StageNav order={order} base="/financier" />
+      <FinancierView key={`${loaded.source}-${order.status}`} order={order} source={loaded.source} />
     </Shell>
   );
 }

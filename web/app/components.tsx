@@ -1,29 +1,31 @@
 import Link from "next/link";
+import type React from "react";
 import scenario from "../../interfaces/scenario.json";
 import type { OrderSnapshot } from "../../interfaces/types";
 import { usd } from "../lib/format";
 import type { LoadedOrder } from "../lib/load-order";
 import { alias, claimHolders, poPayments, roleOf, settlementFor, stages, type Role } from "../lib/order-source";
 
-export function Shell({ title, subtitle, current, stage, loaded, children }: {
-  title: string; subtitle: string; current: "buyer" | "supplier" | "financier"; stage: string; loaded: LoadedOrder; children: React.ReactNode;
+export function Shell({ title, subtitle, loaded, actions, children }: {
+  title: string; subtitle: string; current?: "buyer" | "supplier" | "financier"; stage?: string; loaded: LoadedOrder;
+  actions?: React.ReactNode; children: React.ReactNode;
 }) {
-  const views = [["buyer", "/"], ["supplier", "/supplier"], ["financier", "/financier"]] as const;
   return (
     <main>
-      <header>
-        <p className="brand">Living IOU</p>
-        <h1>{title}</h1>
-        <p className="muted">{subtitle} · {loaded.source === "chain" ? "Live Preprod data" : "Fixture data"} · Demo USD, test values only</p>
-        {loaded.source === "error" && <p className="tx" data-phase="rejected" role="alert">Live read failed: {loaded.message} Showing the fixture instead.</p>}
-        <nav className="stages" aria-label="Workspace">
-          {views.map(([name, href]) => (
-            <Link key={name} href={`${href}?stage=${stage}`} aria-current={name === current ? "page" : undefined}>
-              {name[0].toUpperCase() + name.slice(1)}
-            </Link>
-          ))}
-        </nav>
+      <header className="page-header">
+        <div>
+          <p className="brand">Living IOU</p>
+          <h1>{title}</h1>
+          <p className="muted">{subtitle} · Demo USD, test values only</p>
+        </div>
+        <div className="page-header-actions">
+          {loaded.source === "chain"
+            ? <span className="badge badge-success">Live Preprod data</span>
+            : <span className="fixture-pill">Fixture data — not on-chain</span>}
+          {actions}
+        </div>
       </header>
+      {loaded.source === "error" && <div className="banner banner-danger" role="alert">Live read failed: {loaded.message} Showing the fixture instead.</div>}
       {children}
     </main>
   );
@@ -42,7 +44,7 @@ export function StageNav({ order, base }: { order: OrderSnapshot; base: string }
 export function OrderHeader({ order }: { order: OrderSnapshot }) {
   return (
     <div className="section-heading">
-      <div><h2 id="order-title">Apparel order</h2><p className="muted">{alias.buyer} · {alias.tier1}</p></div>
+      <div><p className="stat-label">Apparel order</p><h2 id="order-title">{alias.buyer} · {alias.tier1}</h2></div>
       <strong className="amount">{usd(order.faceCents)}</strong>
     </div>
   );
