@@ -1,0 +1,14 @@
+{
+  "name": "living-iou-midnight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "compact compile contracts/living-iou.compact managed",
+    "test": "npm run compile && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "0.22.0"
+  },
+  "engines": { "node": ">=22" }
+}

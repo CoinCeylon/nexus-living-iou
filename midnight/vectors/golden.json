@@ -1,0 +1,42 @@
+{
+  "note": "Test values only. Byte fields are lowercase hex. Key hashes are 28 bytes, zero-padded on the right to 32.",
+  "attestorSecret": "0707070707070707070707070707070707070707070707070707070707070707",
+  "attestorKey": "2131a54aced5e905b3a935a40f51cf652332e451e4d03f07a1710bcdfb03e34a",
+  "financing": {
+    "opening": {
+      "orderName": "1111111111111111111111111111111111111111111111111111111111111111",
+      "stateTx": "2222222222222222222222222222222222222222222222222222222222222222",
+      "stateIndex": "0",
+      "holder": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c300000000",
+      "amountCents": "800000",
+      "maturityMs": "4000000000000",
+      "status": "1",
+      "rating": "2",
+      "nonce": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "commitment": "8acc5c0aff42e959a6b8f1ee95e3b91bbe0d54ff0a6e1eec2f73cde0a0be652e"
+  },
+  "reach": {
+    "opening": {
+      "orderName": "1111111111111111111111111111111111111111111111111111111111111111",
+      "stateTx": "2222222222222222222222222222222222222222222222222222222222222222",
+      "stateIndex": "0",
+      "row1": {
+        "tier": "1",
+        "payee": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c200000000",
+        "fundedCents": "4000000"
+      },
+      "row2": {
+        "tier": "2",
+        "payee": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c300000000",
+        "fundedCents": "800000"
+      },
+      "nonce": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "commitment": "9b1dcc1e5b652aa73fa644ae1b713cb4b085971b7df215e03dd9c218405d0f21",
+    "result": {
+      "distinctSupplierCount": 2,
+      "uniquePassedCents": "4000000"
+    }
+  }
+}
